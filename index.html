@@ -602,9 +602,10 @@ var IMG = {cover:"data:image/webp;base64,UklGRs70AABXRUJQVlA4IML0AADwZAWdASr4AlE
    If the file is missing or won't play, the built-in score takes over
    automatically, so the invitation is never silent.
    Music always starts on the opening tap — never before.                      */
-var MUSIC_URL    = "music.mp3";
-var MUSIC_VOLUME = 0.55;   /* 0 to 1 */
-var MUSIC_FADEIN = 3.5;    /* seconds */
+var MUSIC_ENABLED = false;  /* <- flip to true to bring sound back */
+var MUSIC_URL     = "music.mp3";
+var MUSIC_VOLUME  = 0.55;   /* 0 to 1 */
+var MUSIC_FADEIN  = 3.5;    /* seconds */
 
 var $  = function(s){return document.querySelector(s)};
 var $$ = function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -675,6 +676,7 @@ var Audio_ = (function(){
   }
   return {
     start:function(){
+      if(!MUSIC_ENABLED) return;
       if(MUSIC_URL){
         var self=this, fellBack=false;
         function fallback(){
@@ -725,7 +727,7 @@ var Audio_ = (function(){
       }catch(e){}
     },
     chime:function(){
-      if(MUSIC_URL||!ctx) return;
+      if(!MUSIC_ENABLED||MUSIC_URL||!ctx) return;
       var t=ctx.currentTime+0.02;
       [880,1318.5,1760,2637].forEach(function(f,i){
         var o=ctx.createOscillator(),g=ctx.createGain();
@@ -737,6 +739,7 @@ var Audio_ = (function(){
       });
     },
     toggle:function(){
+      if(!MUSIC_ENABLED) return false;
       if(el){
         if(on){ el.pause(); } else { var q=el.play(); if(q&&q.catch) q.catch(function(){}); }
         on=!on; return on;
@@ -857,7 +860,7 @@ function unlock(){
   document.body.classList.remove("locked");
   scrollTo(0,0);
   reveal($("#welcome"));
-  $("#music").classList.add("show");
+  if(MUSIC_ENABLED) $("#music").classList.add("show");
 }
 
 /* each flap folds outward about its own outer edge, then turns edge-on and is gone */
